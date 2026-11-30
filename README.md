@@ -45,10 +45,33 @@ The project, repo, bundle ids and targets are named `Workset`; everything a user
   elsewhere, and a database trigger attaches them to the report. The watch asks the server
   what is armed so it can show whether sets are being logged, and can correct or remove a
   set it reported.
+  A report is written to a queue on disk before it is sent and leaves it only once the function
+  answers with its row, so a set counted with no signal is stored when there is one; it is sent
+  again after each new set and whenever the app comes to the front, and the function answers a
+  resend it already stored with the stored row.
 - **Recordings.** `CaptureUploader` saves every recognised set as a CSV and uploads it to a
   storage bucket, queueing on disk and retrying when there is no connection.
 - **Manual entry.** Sets the wrist cannot see (leg press, seated movements) are entered on
   the crown and go through the same reporting path.
+
+## Failure reporting
+
+Every failure reaches the ops responder (health `responder/README.md`) as service `client/workset`.
+`OpsLog.fail(event, fields)` writes a line to an outbox on disk and sends it to the `workset`
+function's `log` route with the device token; the function forwards it with the responder's token
+(data-layer `supabase/functions/workset/ops.mjs`, which says which lines count) and answers 204 only
+once the responder took it, so the line stays in the outbox until then. `OpsLog.occurrence` is a
+failure the app outlasted (`set-report-late`: a report stored only on a later attempt), counted
+rather than raised.
+
+What reports: a set report refused or with no id in its answer, one that could not be queued, and an
+unreadable queue file (`set-report-failed`, `set-queue-failed`, `set-queue-unreadable`); a failed
+count correction or removal (`set-correct-failed`, `set-remove-failed`); a failed watcher read; a
+recording that could not be queued or was refused (`capture-queue-failed`, `capture-upload-failed`);
+a rep sound that would not load or play (`rep-sound-failed`); the workout keep-alive's authorization,
+start, session and end failures (`workout-…-failed`); device motion being unavailable. A request that
+found no connection is not reported by itself: the queue holds it. A `HTTP 500` is reported by the
+function when it answers one, so the app's line for it is dropped there.
 
 ## Building
 

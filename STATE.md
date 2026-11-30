@@ -85,18 +85,19 @@ role:
 
 | route | does |
 |---|---|
-| `POST report` | inserts `reps, occurred_at, session, algorithm` into `workset_reports`; answers `[row]` |
+| `POST report` | inserts `reps, occurred_at, session, algorithm` into `workset_reports`; answers `[row]`, the stored row when one with the same `occurred_at` and `reps` exists (a resend) |
 | `PATCH report?id=` | sets `corrected_reps` or `deleted` on a report from the last two hours |
 | `POST watcher` | `workset_watcher()`: the armed exercise and weight, or nulls when nothing is armed |
+| `POST log` | forwards the app's failure lines (`{lines}`) to the ops responder; 204 once it took them, 502 when not (README § Failure reporting) |
 | `POST capture?session=` | stores `text/csv` at `workset-captures/workset/sensor_capture/<session>/motion.csv`, up to 20 MB, never overwriting (409) |
 
 Client keys (anon) have no access to any of it. A new token (another watch, or a rotation) is
 added to the function secret as data-layer's `CLAUDE.md` describes; the build then needs only
 the new `Secrets.xcconfig`.
 
-Failed uploads queue on disk and retry, since the gym
-is exactly where there is no signal; a file leaves the queue only on a 2xx or a 409 (already
-stored).
+Set reports, recordings and failure lines all queue on disk and retry, since the gym is exactly
+where there is no signal. A report leaves its queue once the function answers with its row, a
+recording on a 2xx or a 409 (already stored), a failure line on the `log` route's 204.
 
 **Every capture carries the verdict that produced it.** The metadata line holds the app's
 count, the algorithm version, and where and when each rep was counted, so an old recording

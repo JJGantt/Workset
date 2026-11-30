@@ -25,6 +25,7 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
     func requestAuthorization() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else {
             lastFailure = "HealthKit unavailable"
+            OpsLog.fail("workout-auth-failed", ["error": "HealthKit unavailable"])
             return false
         }
         let types: Set = [HKObjectType.workoutType()]
@@ -33,6 +34,7 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
             return true
         } catch {
             lastFailure = "authorization: \(error.localizedDescription)"
+            OpsLog.fail("workout-auth-failed", ["error": OpsLog.describe(error)])
             return false
         }
     }
@@ -53,6 +55,7 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
             isCollecting = true
         } catch {
             lastFailure = "start: \(error.localizedDescription)"
+            OpsLog.fail("workout-start-failed", ["error": OpsLog.describe(error)])
             isCollecting = false
         }
     }
@@ -61,8 +64,12 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
         guard let s = session else { return }
         s.end()
         if let b = builder, isCollecting {
-            try? await b.endCollection(at: Date())
-            _ = try? await b.finishWorkout()
+            do {
+                try await b.endCollection(at: Date())
+                _ = try await b.finishWorkout()
+            } catch {
+                OpsLog.fail("workout-end-failed", ["error": OpsLog.describe(error)])
+            }
         }
         isCollecting = false
         session = nil
@@ -82,6 +89,7 @@ extension WorkoutKeepAlive: HKWorkoutSessionDelegate {
                                     didFailWithError error: Error) {
         Task { @MainActor in
             self.lastFailure = "session: \(error.localizedDescription)"
+            OpsLog.fail("workout-session-failed", ["error": OpsLog.describe(error)])
             self.isCollecting = false
         }
     }

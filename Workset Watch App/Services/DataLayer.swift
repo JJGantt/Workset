@@ -12,7 +12,7 @@ enum DataLayer {
     private static let base = "https://felyggqjjhltwokdfhop.supabase.co/functions/v1/workset"
     private static let token = Bundle.main.object(forInfoDictionaryKey: "WorksetDeviceToken") as? String ?? ""
 
-    /// `route` is `report`, `watcher` or `capture`, with any query string.
+    /// `route` is `report`, `watcher`, `capture` or `log`, with any query string.
     static func request(_ route: String, _ method: String, contentType: String = "application/json",
                         body: Data? = nil) -> URLRequest? {
         guard !token.isEmpty, let url = URL(string: "\(base)/\(route)") else { return nil }

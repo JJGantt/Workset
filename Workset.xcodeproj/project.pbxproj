@@ -40,6 +40,7 @@
 		59D3BC1D0EFC95B7826AC49F /* n11.wav in Resources */ = {isa = PBXBuildFile; fileRef = 59195B3CE7C83E39156B0E77 /* n11.wav */; };
 		5A0F2E3E8BB90196D079A74B /* n35.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8E1A6D13256FFFBE89DDE5C3 /* n35.wav */; };
 		5AE6324DFC024BAE68CBC900 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 99A2CEB649F1708F8C5BF939 /* Assets.xcassets */; };
+		5B62743E9D721CCDEA8A06D6 /* OpsLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF7354317D425AC30FCC22E /* OpsLog.swift */; };
 		5C5099C1AA53B3E45F408E7B /* WorksetWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B354A5256622E1AC40DA0D91 /* WorksetWatchApp.swift */; };
 		5CDD973DD3F7C880CF5FDF46 /* n12.wav in Resources */ = {isa = PBXBuildFile; fileRef = F87498FE8FBCAD3E836F667B /* n12.wav */; };
 		5D27638E20FDBDD4889DC11C /* n23.wav in Resources */ = {isa = PBXBuildFile; fileRef = E5F91B12A872AC0197C7BFC4 /* n23.wav */; };
@@ -136,6 +137,7 @@
 		5410F3AECC68711EA03C2CA8 /* n32.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n32.wav; sourceTree = "<group>"; };
 		55959D108DA36F6379938D0A /* DataLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataLayer.swift; sourceTree = "<group>"; };
 		59195B3CE7C83E39156B0E77 /* n11.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n11.wav; sourceTree = "<group>"; };
+		5DF7354317D425AC30FCC22E /* OpsLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpsLog.swift; sourceTree = "<group>"; };
 		609E55EBAEC9D715427A1907 /* n4.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n4.wav; sourceTree = "<group>"; };
 		6966447CB911C16CF7A61E14 /* n34.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n34.wav; sourceTree = "<group>"; };
 		6C73C39168DE500AC4EB7ABF /* n2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n2.wav; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 				6F57F222DCF441D6D42D839C /* CaptureUploader.swift */,
 				55959D108DA36F6379938D0A /* DataLayer.swift */,
 				1DAC450701365415C87C2295 /* Feedback.swift */,
+				5DF7354317D425AC30FCC22E /* OpsLog.swift */,
 				9AAEE3ACAA3B96459508F327 /* SessionCounter.swift */,
 				36C97015A9986F777720A957 /* SetReporter.swift */,
 				53D19D0B420029CE30C46615 /* WorkoutKeepAlive.swift */,
@@ -526,6 +529,7 @@
 				077B5B19373E3AACFA7BCF61 /* DataLayer.swift in Sources */,
 				D446B0452E2B8CD1FA8E3AED /* Feedback.swift in Sources */,
 				4D55DD2E062D4B6D377AE53F /* ManualSetView.swift in Sources */,
+				5B62743E9D721CCDEA8A06D6 /* OpsLog.swift in Sources */,
 				D8A3729629B3116578E12798 /* SessionCounter.swift in Sources */,
 				0B6962C06B9E910BD71C977F /* SessionView.swift in Sources */,
 				D9C5B4778C5911915B29570C /* SetReporter.swift in Sources */,

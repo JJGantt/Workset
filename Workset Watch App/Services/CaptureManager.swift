@@ -39,6 +39,7 @@ final class CaptureManager: ObservableObject {
         guard !isRecording else { return }
         guard motion.isDeviceMotionAvailable else {
             lastFailure = "device motion unavailable"
+            OpsLog.fail("motion-start-failed", ["error": "device motion unavailable"])
             return
         }
         // Report WHY, rather than returning quietly. A silent failure here looks
