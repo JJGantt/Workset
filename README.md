@@ -66,9 +66,10 @@ rather than raised.
 
 Every failure carries a `CrashReport` (`Workset Watch App/Services/CrashReport.swift`, a copy of the one in health
 `responder/report/ios`, edited there): the chain of errors, the file and line, and the last steps before it, never
-anything a person wrote. A crash of the watch app is written by a signal handler and sent at the next launch as
-`app-crash`, with the stack of the thread that crashed; one that stopped in front with nothing said is `app-ended`.
-watchOS reports no hangs, no other threads, and no stack for a kill (health `responder/README.md` § Crash reports).
+anything a person wrote. A crash of the watch app is sent at the next launch as `app-ended`, with its steps and no stack,
+when it was in front or had not finished starting; an exception is `app-crash`, with the stack of where it was thrown.
+There is no signal handler, because a real watch ends an app the moment it asks to handle a crash signal, and
+watchOS reports no hangs (health `responder/README.md` § Crash reports).
 
 What reports: a set report refused or with no id in its answer, one that could not be queued, and an
 unreadable queue file (`set-report-failed`, `set-queue-failed`, `set-queue-unreadable`); a failed

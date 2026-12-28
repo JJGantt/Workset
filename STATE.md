@@ -177,3 +177,5 @@ same rule. Manual entry and repeat have no minimum.
 | 23 | Stop and Discard during a counting pass are no longer undone by it; Swift 6 |
 | 24 | counting passes run on their own queue |
 | 25 | writes go through the `workset` edge function with a device token; no Supabase key in the app |
+| 26 | full crash reports. **Does not open on a watch**: it asks for a signal handler, which watchOS answers by ending the app |
+| 27 | no signal handler; a launch that dies is reported by the next one |
