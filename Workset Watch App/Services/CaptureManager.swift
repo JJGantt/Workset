@@ -36,6 +36,7 @@ final class CaptureManager: ObservableObject {
     }
 
     func start() async {
+        CrashReport.step("motion-start")
         guard !isRecording else { return }
         guard motion.isDeviceMotionAvailable else {
             lastFailure = "device motion unavailable"
@@ -92,6 +93,7 @@ final class CaptureManager: ObservableObject {
     }
 
     func stop() async -> [MotionSample] {
+        CrashReport.step("motion-stop")
         guard isRecording else { return [] }
         motion.stopDeviceMotionUpdates()
         activity.stop()

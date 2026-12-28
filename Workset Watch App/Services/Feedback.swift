@@ -91,7 +91,7 @@ final class Feedback {
             try s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try s.setActive(true, options: [])
         } catch {
-            OpsLog.fail("rep-sound-failed", ["error": OpsLog.describe(error)])
+            OpsLog.fail("rep-sound-failed", ["error": OpsLog.describe(error)], cause: error)
         }
     }
 

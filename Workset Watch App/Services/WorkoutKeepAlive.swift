@@ -34,12 +34,13 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
             return true
         } catch {
             lastFailure = "authorization: \(error.localizedDescription)"
-            OpsLog.fail("workout-auth-failed", ["error": OpsLog.describe(error)])
+            OpsLog.fail("workout-auth-failed", ["error": OpsLog.describe(error)], cause: error)
             return false
         }
     }
 
     func start() async {
+        CrashReport.step("workout-start")
         let config = HKWorkoutConfiguration()
         config.activityType = .traditionalStrengthTraining
         config.locationType = .indoor
@@ -55,12 +56,13 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
             isCollecting = true
         } catch {
             lastFailure = "start: \(error.localizedDescription)"
-            OpsLog.fail("workout-start-failed", ["error": OpsLog.describe(error)])
+            OpsLog.fail("workout-start-failed", ["error": OpsLog.describe(error)], cause: error)
             isCollecting = false
         }
     }
 
     func stop() async {
+        CrashReport.step("workout-stop")
         guard let s = session else { return }
         s.end()
         if let b = builder, isCollecting {
@@ -68,7 +70,7 @@ final class WorkoutKeepAlive: NSObject, ObservableObject {
                 try await b.endCollection(at: Date())
                 _ = try await b.finishWorkout()
             } catch {
-                OpsLog.fail("workout-end-failed", ["error": OpsLog.describe(error)])
+                OpsLog.fail("workout-end-failed", ["error": OpsLog.describe(error)], cause: error)
             }
         }
         isCollecting = false
@@ -89,7 +91,7 @@ extension WorkoutKeepAlive: HKWorkoutSessionDelegate {
                                     didFailWithError error: Error) {
         Task { @MainActor in
             self.lastFailure = "session: \(error.localizedDescription)"
-            OpsLog.fail("workout-session-failed", ["error": OpsLog.describe(error)])
+            OpsLog.fail("workout-session-failed", ["error": OpsLog.describe(error)], cause: error)
             self.isCollecting = false
         }
     }

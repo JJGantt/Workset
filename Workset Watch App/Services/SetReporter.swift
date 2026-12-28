@@ -59,7 +59,7 @@ enum SetReporter {
             try JSONEncoder().encode(p).write(to: dir.appendingPathComponent("\(name).json"), options: .atomic)
         } catch {
             // Not queued, so this one attempt is all that stands between the set and losing it.
-            OpsLog.fail("set-queue-failed", ["reps": "\(reps)", "error": OpsLog.describe(error)])
+            OpsLog.fail("set-queue-failed", ["reps": "\(reps)", "error": OpsLog.describe(error)], cause: error)
             state.withLock { _ = $0.sending.insert(name) }
             send(p, name: name, file: nil)
             return
@@ -79,7 +79,7 @@ enum SetReporter {
                 // It can never be sent. Set aside rather than deleted, so whoever investigates has it.
                 OpsLog.fail("set-queue-unreadable", ["file": name])
                 do { try FileManager.default.moveItem(at: f, to: f.appendingPathExtension("bad")) }
-                catch { OpsLog.fail("set-queue-unreadable", ["file": name, "error": OpsLog.describe(error)]) }
+                catch { OpsLog.fail("set-queue-unreadable", ["file": name, "error": OpsLog.describe(error)], cause: error) }
                 state.withLock { _ = $0.sending.remove(name) }
                 continue
             }
@@ -109,7 +109,7 @@ enum SetReporter {
                     var missed = p
                     missed.misses += 1
                     do { try JSONEncoder().encode(missed).write(to: f, options: .atomic) }
-                    catch { OpsLog.fail("set-queue-failed", ["reps": "\(p.reps)", "error": OpsLog.describe(error)]) }
+                    catch { OpsLog.fail("set-queue-failed", ["reps": "\(p.reps)", "error": OpsLog.describe(error)], cause: error) }
                 } else {
                     // Refused (it stays queued, and is reported each time it is refused), or never
                     // queued, which loses it.
@@ -120,7 +120,7 @@ enum SetReporter {
             }
             if let f = file {
                 do { try FileManager.default.removeItem(at: f) }
-                catch { OpsLog.fail("set-queue-failed", ["reps": "\(p.reps)", "error": OpsLog.describe(error)]) }
+                catch { OpsLog.fail("set-queue-failed", ["reps": "\(p.reps)", "error": OpsLog.describe(error)], cause: error) }
             }
             guard let d = data,
                   let rows = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]],
@@ -147,7 +147,7 @@ enum SetReporter {
         }
         URLSession.shared.dataTask(with: req) { _, resp, err in
             if let why = OpsLog.failure(resp, err) {
-                OpsLog.fail("set-correct-failed", ["report": "\(reportID)", "error": why])
+                OpsLog.fail("set-correct-failed", ["report": "\(reportID)", "error": why], cause: err)
             }
         }.resume()
     }
@@ -161,7 +161,7 @@ enum SetReporter {
         }
         URLSession.shared.dataTask(with: req) { _, resp, err in
             if let why = OpsLog.failure(resp, err) {
-                OpsLog.fail("set-remove-failed", ["report": "\(reportID)", "error": why])
+                OpsLog.fail("set-remove-failed", ["report": "\(reportID)", "error": why], cause: err)
             }
         }.resume()
     }
@@ -181,7 +181,7 @@ enum SetReporter {
         }
         URLSession.shared.dataTask(with: req) { data, resp, err in
             if let why = OpsLog.failure(resp, err) {
-                OpsLog.fail("watcher-read-failed", ["error": why]); then(nil, false); return
+                OpsLog.fail("watcher-read-failed", ["error": why], cause: err); then(nil, false); return
             }
             guard let d = data,
                   let rows = try? JSONSerialization.jsonObject(with: d) as? [[String: Any]],

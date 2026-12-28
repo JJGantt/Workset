@@ -4,6 +4,10 @@ import SwiftUI
 struct WorksetWatchApp: App {
     @Environment(\.scenePhase) private var phase
 
+    init() {
+        CrashReport.start { OpsLog.ended($0) }
+    }
+
     var body: some Scene {
         WindowGroup {
             WatchHomeView()

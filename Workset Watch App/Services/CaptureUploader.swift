@@ -37,7 +37,7 @@ enum CaptureUploader {
             try body.write(to: dir.appendingPathComponent("\(session).csv"))
         } catch {
             // Not queued, so a failed send below loses the recording for good.
-            OpsLog.fail("capture-queue-failed", ["session": session, "error": OpsLog.describe(error)])
+            OpsLog.fail("capture-queue-failed", ["session": session, "error": OpsLog.describe(error)], cause: error)
         }
         flush()
     }
@@ -65,7 +65,7 @@ enum CaptureUploader {
                 }
                 // No connection is what the queue is for: the file stays and the next flush sends it.
                 // An answer that refused it will refuse it on every flush, so that one is a failure.
-                if err == nil { OpsLog.fail("capture-upload-failed", ["session": session, "error": why]) }
+                if err == nil { OpsLog.fail("capture-upload-failed", ["session": session, "error": why], cause: err) }
             }.resume()
         }
     }

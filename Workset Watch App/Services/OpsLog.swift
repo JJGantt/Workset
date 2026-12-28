@@ -11,10 +11,15 @@ import os
 /// batch, so a failure in the gym, where there is no signal, is reported when there is one.
 enum OpsLog {
 
-    /// A failure: reported as an error.
-    static func fail(_ event: String, _ fields: [String: String] = [:]) {
-        add(event, fields.merging(["level": "error"]) { _, b in b })
+    /// A failure: reported as an error, with the errors under `cause`, this file and line, and the last steps
+    /// before it (CrashReport).
+    static func fail(_ event: String, _ fields: [String: String] = [:], cause: Error? = nil,
+                     file: String = #fileID, line: Int = #line) {
+        add(event, fields.merging(["level": "error"]) { _, b in b }, .failure(cause, file: file, line: line))
     }
+
+    /// How an earlier run ended (`CrashReport.start`): a crash, or stopping in front with nothing said.
+    static func ended(_ r: CrashReport) { add("app-\(r.kind)", ["level": "error"], r) }
 
     /// A failure the app outlasted by itself (a set report that went through only on a later
     /// attempt): counted at the responder rather than raised.
@@ -26,6 +31,7 @@ enum OpsLog {
     static func failure(_ resp: URLResponse?, _ err: Error?, ok: Set<Int> = []) -> String? {
         if let err { return String(describing: err).prefix(120).description }
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        CrashReport.step("request", code)
         return (200..<300).contains(code) || ok.contains(code) ? nil : "HTTP \(code)"
     }
 
@@ -39,8 +45,26 @@ enum OpsLog {
     /// the next batch, so an overflow is itself a failure the responder sees.
     private static let cap = 500
 
+    /// A line's fields, and what the app knew when it was written.
+    private struct Line: Codable {
+        var fields: [String: String]
+        var diagnostic: CrashReport?
+        var json: [String: Any] {
+            var out: [String: Any] = fields
+            if let diagnostic { out["diagnostic"] = diagnostic.json }
+            return out
+        }
+        init(_ fields: [String: String], _ diagnostic: CrashReport? = nil) { self.fields = fields; self.diagnostic = diagnostic }
+        init(from d: Decoder) throws {
+            // A build before this one kept a line as its fields alone.
+            if let old = try? d.singleValueContainer().decode([String: String].self) { self.init(old); return }
+            let c = try d.container(keyedBy: CodingKeys.self)
+            self.init(try c.decode([String: String].self, forKey: .fields), try c.decodeIfPresent(CrashReport.self, forKey: .diagnostic))
+        }
+    }
+
     private struct Outbox: Codable {
-        var lines: [[String: String]] = []
+        var lines: [Line] = []
         var dropped = 0
     }
 
@@ -59,14 +83,14 @@ enum OpsLog {
 
     private static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
 
-    private static func add(_ event: String, _ fields: [String: String]) {
+    private static func add(_ event: String, _ fields: [String: String], _ diagnostic: CrashReport? = nil) {
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let line = fields.merging(["ev": event, "t": iso.string(from: Date()), "build": build]) { a, _ in a }
         print("[ops] \(event) \(fields)")
         file.withLock { _ in
             var box = read()
-            box.lines.append(line)
+            box.lines.append(Line(line, diagnostic))
             if box.lines.count > cap {
                 box.dropped += box.lines.count - cap
                 box.lines.removeFirst(box.lines.count - cap)
@@ -89,14 +113,14 @@ enum OpsLog {
     }
 
     private static func sendNext() {
-        let (lines, dropped) = file.withLock { _ -> ([[String: String]], Int) in
+        let (lines, dropped) = file.withLock { _ -> ([Line], Int) in
             let box = read()
             return (Array(box.lines.prefix(batch)), box.dropped)
         }
         let overflow = dropped > 0 && lines.count < batch
-        let payload = overflow
-            ? lines + [["ev": "ops-outbox-overflowed", "level": "error", "dropped": "\(dropped)", "build": build]]
-            : lines
+        let payload = lines.map(\.json) + (overflow
+            ? [["ev": "ops-outbox-overflowed", "level": "error", "dropped": "\(dropped)", "build": build]]
+            : [])
         guard !payload.isEmpty else {
             done()
             // A line added between the read above and `done` found a send in progress and left it to

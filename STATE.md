@@ -38,6 +38,7 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath <AuthKey.p8>
       -authenticationKeyID <key id> -authenticationKeyIssuerID <issuer id>)
 xcodebuild -project Workset.xcodeproj -scheme Workset -configuration Release \
   -destination 'generic/platform=iOS' -archivePath /tmp/W.xcarchive "${AUTH[@]}" archive
+~/repos/health/responder/bin/keep-symbols /tmp/W.xcarchive   # stop here if it fails
 xcodebuild -exportArchive -archivePath /tmp/W.xcarchive -exportPath /tmp/export \
   -exportOptionsPlist ExportOptions.plist "${AUTH[@]}"
 xcrun altool --upload-app -f /tmp/export/Workset.ipa -t ios --apiKey <key id> --apiIssuer <issuer id>
@@ -49,6 +50,10 @@ It takes the build number from `project.yml` like the steps above, so bump and p
 secrets: the signing certificates and API key (`IOS_DIST_P12`, `IOS_DEV_P12`, their `_PASSWORD`s,
 `ASC_KEY_P8`), `WORKSET_SECRETS_XCCONFIG` (the whole `Config/Secrets.xcconfig`), and
 `WORKSET_ALGORITHMS_DEPLOY_KEY`, the private half of a read-only deploy key on Workset-Algorithms.
+
+`keep-symbols` stores what turns a crash of that build into a file and line (README § Failure reporting); a build
+uploaded without it has crashes nobody can read. The workflow does the same with the secret `SYMBOLS_TOKEN`, which
+can only add symbols.
 
 **A build must then be attached to a beta group or it is invisible in TestFlight.**
 

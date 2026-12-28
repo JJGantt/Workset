@@ -80,6 +80,7 @@
 		E992D3461915E3A8A293707B /* n49.wav in Resources */ = {isa = PBXBuildFile; fileRef = F5E0076201F0357B42ED445C /* n49.wav */; };
 		ECD16A917A773945B66951B3 /* n48.wav in Resources */ = {isa = PBXBuildFile; fileRef = F12F17193B9067727C42B4A7 /* n48.wav */; };
 		F4434807399600A55E1A58A3 /* n29.wav in Resources */ = {isa = PBXBuildFile; fileRef = DCD131659298E1ECEFC149AA /* n29.wav */; };
+		FE75368DBDB3C727DEB4C9BA /* CrashReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9357FFFF477093DB5AF745 /* CrashReport.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -157,6 +158,7 @@
 		99A2CEB649F1708F8C5BF939 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		99D5D34FD6D6F542E54A0FD4 /* ActivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityMonitor.swift; sourceTree = "<group>"; };
 		9AAEE3ACAA3B96459508F327 /* SessionCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCounter.swift; sourceTree = "<group>"; };
+		9B9357FFFF477093DB5AF745 /* CrashReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReport.swift; sourceTree = "<group>"; };
 		9C73736DB67BF81BBDCD35A2 /* SessionCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SessionCore; path = Packages/SessionCore; sourceTree = SOURCE_ROOT; };
 		9D6E7B9EE940F67A718F0B88 /* PhoneHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneHomeView.swift; sourceTree = "<group>"; };
 		AD4009C249FD51F3B623D5F7 /* n42.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = n42.wav; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 				99D5D34FD6D6F542E54A0FD4 /* ActivityMonitor.swift */,
 				2B65DB418F7BBC5B331B7687 /* CaptureManager.swift */,
 				6F57F222DCF441D6D42D839C /* CaptureUploader.swift */,
+				9B9357FFFF477093DB5AF745 /* CrashReport.swift */,
 				55959D108DA36F6379938D0A /* DataLayer.swift */,
 				1DAC450701365415C87C2295 /* Feedback.swift */,
 				5DF7354317D425AC30FCC22E /* OpsLog.swift */,
@@ -526,6 +529,7 @@
 				A9FCAB0768CE0AA5ADBE4565 /* CaptureManager.swift in Sources */,
 				7576BD75635A9105FA77648C /* CaptureUploader.swift in Sources */,
 				A0FCE7DFC60486257F962A7C /* CaptureView.swift in Sources */,
+				FE75368DBDB3C727DEB4C9BA /* CrashReport.swift in Sources */,
 				077B5B19373E3AACFA7BCF61 /* DataLayer.swift in Sources */,
 				D446B0452E2B8CD1FA8E3AED /* Feedback.swift in Sources */,
 				4D55DD2E062D4B6D377AE53F /* ManualSetView.swift in Sources */,
