@@ -8,8 +8,11 @@ permissions:
 jobs:
   session-core:
     # SessionCore is the part of the app that builds without the private counter
-    # package, so it is what CI can test.
-    runs-on: macos-15
+    # package, so it is what CI can test. It does not need Apple silicon, so it runs on the
+    # Intel image: GitHub's hosted arm64 macOS pool runs out of capacity for hours at a time, and
+    # a job it cannot place fails unstarted after 15 minutes. macos-15-intel is GitHub's last
+    # Intel image (supported to August 2027).
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
